@@ -4,18 +4,10 @@
     'github>CowDogMoo/renovate-config',
     'github>CowDogMoo/renovate-config:ansible-collection',
   ],
-  packageRules: [
-    {
-      description: 'Let Renovate merge Sliver updates itself after all status checks pass',
-      matchDatasources: [
-        'github-releases',
-      ],
-      matchPackageNames: [
-        'BishopFox/sliver',
-      ],
-      platformAutomerge: false,
-    },
-  ],
+  // Let Renovate merge updates itself so all status checks (including Molecule
+  // tests) must pass before merging, rather than GitHub auto-merge merging as
+  // soon as the required pre-commit check passes.
+  platformAutomerge: false,
   customManagers: [
     {
       customType: 'regex',
