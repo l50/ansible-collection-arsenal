@@ -5,6 +5,11 @@
 exclude_paths:
   - .github/
 
+# Task files included from Molecule playbooks; ansible-lint otherwise parses any
+# YAML file directly under a scenario directory as a playbook.
+kinds:
+  - tasks: "**/molecule/*/preserve-invalid.yml"
+
 skip_list:
   - yaml
   # - command-instead-of-shell
