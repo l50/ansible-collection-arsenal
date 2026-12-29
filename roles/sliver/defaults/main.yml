@@ -3,6 +3,8 @@ sliver_cleanup: false  # Enable for Docker/container builds to minimize image si
 sliver_install_path: /opt/sliver
 sliver_setup_systemd: false
 sliver_unpack_at_build: true # Disable to skip unpacking at build time for Docker/container builds
+# renovate: datasource=github-releases depName=sliver packageName=BishopFox/sliver
+sliver_version: "v1.7.9"
 
 sliver_username: "sliver"
 sliver_usergroup: "sliver"

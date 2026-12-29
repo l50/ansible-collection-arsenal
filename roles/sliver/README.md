@@ -24,6 +24,7 @@ Install sliver c2
 | `sliver_install_path` | str | <code>/opt/sliver</code> | No description |
 | `sliver_setup_systemd` | bool | <code>False</code> | No description |
 | `sliver_unpack_at_build` | bool | <code>True</code> | No description |
+| `sliver_version` | str | <code>v1.7.9</code> | No description |
 | `sliver_username` | str | <code>sliver</code> | No description |
 | `sliver_usergroup` | str | <code>sliver</code> | No description |
 | `sliver_shell` | str | <code>{% if ansible_facts&#91;'os_family'&#93; == 'Darwin' %}/bin/zsh{% else %}/bin/bash{% endif %}</code> | No description |
