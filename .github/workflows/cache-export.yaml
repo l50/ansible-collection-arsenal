@@ -1,0 +1,52 @@
+---
+# Temporary. Exports existing Actions caches as artifacts. Runs only on this
+# branch, restores read-only (never saves), and uses no secrets.
+name: "Cache Export"
+on:
+  push:
+    branches:
+      - fm/galaxy-incident-evidence
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    name: Export cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        key:
+          - Linux-ansible-3e470f73c5586ec01a104cf76d0e1c639005a3ea082cccd1da3338d892fb2fa0
+          - Linux-ansible-4962493f037e66fd407d27c0b87b058bc9550138a3c4f17db5e05fc2c62ba620
+          - Linux-ansible-7d42010d15326930581d3a45b971175f4ab5e22d1b91d240dde4f4f7938735b3
+    steps:
+      - name: Restore cache
+        id: restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.ansible/collections
+          key: ${{ matrix.key }}
+          fail-on-cache-miss: true
+
+      - name: Require an exact key match
+        env:
+          MATCHED_KEY: ${{ steps.restore.outputs.cache-matched-key }}
+          WANTED_KEY: ${{ matrix.key }}
+        run: |
+          test "${MATCHED_KEY}" = "${WANTED_KEY}"
+
+      - name: Archive the restored directory
+        run: |
+          tar -C "${HOME}/.ansible" --numeric-owner -cpf "${RUNNER_TEMP}/collections.tar" collections
+          sha256sum "${RUNNER_TEMP}/collections.tar"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.key }}
+          path: ${{ runner.temp }}/collections.tar
+          if-no-files-found: error
+          retention-days: 90
