@@ -5,7 +5,8 @@
 # before GitHub merges.
 name: Template Sync Automerge
 on:
-  pull_request_target:
+  # GitHub Actions blocks pull_request_target by default in public repos.
+  pull_request:
     branches: ["main"]
     types: ["opened", "reopened", "synchronize"]
 
