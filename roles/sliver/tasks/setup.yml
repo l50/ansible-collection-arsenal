@@ -10,7 +10,7 @@
   ansible.builtin.git:
     repo: 'https://github.com/bishopfox/sliver.git'
     dest: "{{ sliver_install_path }}"
-    version: master
+    version: "{{ sliver_version }}"
     force: true
   become: true
   register: sliver_git_result
