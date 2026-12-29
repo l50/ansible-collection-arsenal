@@ -49,7 +49,18 @@ jobs:
 
       - name: Install Ansible collections
         run: |
-          ansible-galaxy collection install -r requirements.yml --force
+          # requirements.yml pulls from GitHub, so retry transient clone failures.
+          # Clearing the cache only matters for anything resolved through Galaxy.
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt ${attempt} failed; retrying in $((attempt * 10))s..."
+              rm -rf ~/.ansible/galaxy_cache
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+          retry ansible-galaxy collection install -r requirements.yml --force --no-cache --no-deps
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7

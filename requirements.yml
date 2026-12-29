@@ -1,17 +1,35 @@
 ---
+# Sourced from GitHub so installs do not depend on galaxy.ansible.com. CI
+# installs with --no-deps, so list transitive dependencies here explicitly.
 roles:
   - name: l50.ansible_atomic_red_team
     src: https://github.com/l50/ansible-atomic-red-team
 
 collections:
   - name: amazon.aws
+    source: https://github.com/ansible-collections/amazon.aws.git
+    type: git
     version: 12.2.0
+  - name: ansible.posix
+    source: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2
   - name: ansible.windows
+    source: https://github.com/ansible-collections/ansible.windows.git
+    type: git
     version: 3.9.2
   - name: community.docker
+    source: https://github.com/ansible-collections/community.docker.git
+    type: git
     version: 5.4.2
   - name: community.general
+    source: https://github.com/ansible-collections/community.general.git
+    type: git
     version: 14.1.0
+  - name: community.library_inventory_filtering_v1
+    source: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 1.1.5
   - name: https://github.com/CowDogMoo/ansible-collection-workstation.git
     type: git
     version: main
