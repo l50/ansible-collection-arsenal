@@ -265,15 +265,26 @@ jobs:
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
-          ansible-galaxy collection install -r requirements.yml
-          ansible-galaxy install -r requirements.yml
+          # requirements.yml pulls from GitHub, so retry transient clone failures.
+          # Clearing the cache only matters for anything resolved through Galaxy.
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt ${attempt} failed; retrying in $((attempt * 10))s..."
+              rm -rf ~/.ansible/galaxy_cache
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+          retry ansible-galaxy collection install -r requirements.yml --no-cache --no-deps
+          retry ansible-galaxy install -r requirements.yml --no-deps
 
       - name: Build and install collection locally
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
           ansible-galaxy collection build --force
-          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre
+          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre --no-deps
 
       - name: Run molecule test
         working-directory: ${{ env.COLLECTION_PATH }}/${{ matrix.path }}
@@ -380,22 +391,41 @@ jobs:
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
-          ansible-galaxy collection install -r requirements.yml
-          ansible-galaxy install -r requirements.yml
+          # requirements.yml pulls from GitHub, so retry transient clone failures.
+          # Clearing the cache only matters for anything resolved through Galaxy.
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt ${attempt} failed; retrying in $((attempt * 10))s..."
+              rm -rf ~/.ansible/galaxy_cache
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+          retry ansible-galaxy collection install -r requirements.yml --no-cache --no-deps
+          retry ansible-galaxy install -r requirements.yml --no-deps
 
       - name: Build and install collection locally
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
           ansible-galaxy collection build --force
-          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre
+          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre --no-deps
 
       - name: Install role for atomic-red-team playbook
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
-          # Install the role directly with explicit path
-          ansible-galaxy role install l50.ansible_atomic_red_team --force
+          # Install the role directly from GitHub under the same role name
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt ${attempt} failed; retrying in $((attempt * 10))s..."
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+          retry ansible-galaxy role install git+https://github.com/l50/ansible-atomic-red-team,,l50.ansible_atomic_red_team --force --no-deps
 
           # Create a symbolic link in the collection roles directory
           mkdir -p ${{ env.COLLECTION_PATH }}/roles/
@@ -504,15 +534,26 @@ jobs:
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
-          ansible-galaxy collection install -r requirements.yml
-          ansible-galaxy install -r requirements.yml
+          # requirements.yml pulls from GitHub, so retry transient clone failures.
+          # Clearing the cache only matters for anything resolved through Galaxy.
+          retry() {
+            for attempt in 1 2 3; do
+              "$@" && return 0
+              echo "Attempt ${attempt} failed; retrying in $((attempt * 10))s..."
+              rm -rf ~/.ansible/galaxy_cache
+              sleep $((attempt * 10))
+            done
+            return 1
+          }
+          retry ansible-galaxy collection install -r requirements.yml --no-cache --no-deps
+          retry ansible-galaxy install -r requirements.yml --no-deps
 
       - name: Build and install collection locally
         working-directory: ${{ env.COLLECTION_PATH }}
         shell: bash
         run: |
           ansible-galaxy collection build --force
-          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre
+          ansible-galaxy collection install l50-arsenal-*.tar.gz -p ~/.ansible/collections --force --pre --no-deps
 
       - name: Run molecule test
         working-directory: ${{ env.COLLECTION_PATH }}/${{ matrix.path }}
